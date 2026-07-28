@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreamHub Ultra Pro</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-main: #020617;
+      --card-bg: rgba(15, 23, 42, 0.85);
+      --accent-purple: #8b5cf6;
+      --accent-glow: rgba(139, 92, 246, 0.3);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-glass: rgba(255, 255, 255, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-main);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(14, 165, 233, 0.08) 0%, transparent 40%);
+      width: 100%; min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+    }
+
+    .ultra-wrapper {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      padding: 16px;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-glass);
+      border-radius: 28px;
+      padding: 32px 24px;
+      width: 100%;
+      max-width: 520px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-logo {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+    }
+
+    .brand-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff 30%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .neon-btn {
+      width: 100%;
+      padding: 16px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #ffffff;
+      text-decoration: none;
+      margin-top: 24px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .neon-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+
+    .neon-btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-action { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
+    .btn-viral { background: linear-gradient(135deg, #6366f1, #4f46e5); box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3); }
+    .btn-download { background: linear-gradient(135deg, #0ea5e9, #2563eb); box-shadow: 0 8px 25px rgba(14, 165, 233, 0.35); }
+
+    /* Bulletproof Video Container Protection */
+    .video-wrapper-secure {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #000;
+      margin-top: 8px;
+      border: 1px solid var(--border-glass);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    
+    .video-wrapper-secure iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: 0;
+    }
+    
+    /* Specific blocking shield covering ONLY the top-right pop-out button area */
+    .popout-blocker {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 70px;
+      height: 60px;
+      z-index: 999;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    /* Custom overlay controls bar matching user requirements */
+    .custom-player-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-glass);
+      padding: 10px 14px;
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+    }
+
+    .ctrl-btn {
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: #c4b5fd;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--accent-purple);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* Modal Admin Panel */
+    .admin-modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(2, 6, 23, 0.9);
+      backdrop-filter: blur(10px);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .admin-modal-overlay.active { display: flex; }
+
+    .admin-panel {
+      background: #0f172a;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 24px;
+      padding: 24px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      text-align: left;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9);
+      position: relative;
+    }
+
+    .close-admin-btn {
+      position: absolute;
+      top: 20px; right: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: none;
+      color: var(--text-muted);
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .close-admin-btn:hover { background: rgba(239, 68, 68, 0.2); color: #f43f5e; }
+
+    .input-group { margin-bottom: 16px; }
+    .input-group label { display: block; color: var(--text-muted); font-size: 12px; font-weight: 500; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .input-group input {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #ffffff;
+      outline: none;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .input-group input:focus {
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    }
+
+    .output-box {
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px dashed rgba(139, 92, 246, 0.3);
+      border-radius: 12px;
+      padding: 14px;
+      word-break: break-all;
+      color: #c4b5fd;
+      font-size: 13px;
+      margin-top: 8px;
+      font-family: monospace;
+    }
+
+    .history-list {
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 10px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .history-list::-webkit-scrollbar { width: 5px; }
+    .history-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 13px;
+      gap: 10px;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-link-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-muted);
+      font-family: monospace;
+      font-size: 12px;
+      display: block;
+      max-width: 250px;
+    }
+    .history-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .history-actions button {
+      background: rgba(139, 92, 246, 0.15);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .history-actions button:hover {
+      background: var(--accent-purple);
+      color: #fff;
+    }
+    .history-actions button.btn-del {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+    .history-actions button.btn-del:hover {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    #full-history-view {
+      display: none;
+      text-align: left;
+    }
+    #full-history-view.active {
+      display: block;
+    }
+
+    .error-card {
+      padding: 40px 20px;
+      background: rgba(239, 68, 68, 0.05);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      border-radius: 20px;
+      margin-top: 10px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="ultra-wrapper">
+  <div class="glass-card">
+    
+    <!-- Brand Header with 5-Tap Secret Admin Trigger -->
+    <div class="brand-container" id="brand-title">
+      <div class="brand-logo">
+        <i class="fa-solid fa-play"></i>
+      </div>
+      <h1 class="brand-title">StreamHub</h1>
+    </div>
+
+    <!-- PLAYER SECTION -->
+    <div id="player-view">
+      <div id="player-container"></div>
+      
+      <!-- Custom Control Buttons Bar -->
+      <div id="custom-controls" class="custom-player-controls hidden">
+        <button class="ctrl-btn" onclick="triggerPlayPause()"><i class="fa-solid fa-play" id="play-pause-icon"></i> <span id="play-pause-text">Play</span></button>
+        <button class="ctrl-btn" onclick="triggerMute()"><i class="fa-solid fa-volume-high" id="mute-icon"></i> <span id="mute-text">Mute</span></button>
+        <button class="ctrl-btn" onclick="triggerFullscreen()"><i class="fa-solid fa-expand"></i> <span>Full</span></button>
+      </div>
+
+      <!-- High Speed Download Trigger (Placed lower as requested) -->
+      <button id="download-trigger-btn" class="neon-btn btn-download hidden" onclick="handleDownloadClick()">
+        <i class="fa-solid fa-cloud-arrow-down"></i> Download Video (High Speed)
+      </button>
+    </div>
+
+    <!-- ERROR VIEW -->
+    <div id="error-view" class="hidden">
+      <div class="error-card">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size: 40px; color: #f43f5e; margin-bottom: 14px;"></i>
+        <h2 style="color:#f8fafc; font-size:22px; margin:0 0 8px 0;">Video Not Found</h2>
+        <p style="color:var(--text-muted); font-size:14px; margin:0;">The requested video link is invalid or has expired.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SECURE ADMIN PANEL MODAL -->
+<div id="admin-modal" class="admin-modal-overlay">
+  <div class="admin-panel">
+    <button class="close-admin-btn" onclick="closeAdminPanel()"><i class="fa-solid fa-xmark"></i></button>
+    
+    <!-- GENERATOR SECTION -->
+    <div id="generator-view">
+      <h3 class="section-title"><i class="fa-solid fa-wand-magic-sparkles" style="color: #a78bfa;"></i> Link Generator Studio</h3>
+      
+      <div class="input-group">
+        <label>Google Drive Share Link</label>
+        <input type="text" id="drive-input" placeholder="https://drive.google.com/file/d/...">
+      </div>
+      
+      <button class="neon-btn btn-action" onclick="generateLink()"><i class="fa-solid fa-bolt"></i> Generate Short Link</button>
+      
+      <div id="result-section" class="hidden" style="margin-top: 16px;">
+        <label style="color:var(--text-muted); font-size:11px; display:block; text-align:left; margin-bottom:4px; font-weight:600; text-transform:uppercase;">Generated Link:</label>
+        <div id="output-link" class="output-box"></div>
+        <button class="neon-btn btn-viral" style="margin-top: 10px; padding: 12px;" onclick="copyLink()"><i class="fa-regular fa-copy"></i> Copy Telegram Short Link</button>
+      </div>
+
+      <!-- Quick Preview & More Links Option -->
+      <div style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 13px; color: var(--text-muted);">Manage All Saved Links</span>
+        <button class="neon-btn btn-viral" style="margin: 0; width: auto; padding: 10px 16px; font-size: 13px;" onclick="showFullHistoryPage()"><i class="fa-solid fa-list-ul"></i> More Links</button>
+      </div>
+    </div>
+
+    <!-- FULL HISTORY PAGE VIEW -->
+    <div id="full-history-view">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <button onclick="backToGenerator()" style="background: rgba(255,255,255,0.05); border: none; color: var(--text-main); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 12px;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <h3 class="section-title" style="font-size: 15px; margin: 0;"><i class="fa-solid fa-clock-rotate-left" style="color: #a78bfa;"></i> All Saved Links</h3>
+        <button onclick="clearAllHistory()" style="background: transparent; border: none; color: #f43f5e; font-size: 11px; cursor: pointer; font-weight: 600;"><i class="fa-solid fa-trash-can"></i> Clear All</button>
+      </div>
+      <div id="full-history-container" class="history-list" style="max-height: 320px;">
+        <div style="color: var(--text-muted); font-size: 12px; text-align: center; padding: 20px;">No links found.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let currentFileId = "";
+  let brandTapCount = 0;
+  let brandTapTimer = null;
+
+  // 5-Tap secret trigger on brand header
+  document.getElementById('brand-title').addEventListener('click', function() {
+    brandTapCount++;
+    clearTimeout(brandTapTimer);
+    
+    if (brandTapCount >= 5) {
+      brandTapCount = 0;
+      openAdminPanel();
+    } else {
+      brandTapTimer = setTimeout(() => {
+        brandTapCount = 0;
+      }, 1000);
+    }
+  });
+
+  function extractDriveId(url) {
+    if (!url) return '';
+    const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+    return match ? match[1] : url.trim();
+  }
+
+  // Ultra-short ID encoder/decoder for Telegram friendly URLs
+  function encodeId(id) {
+    return btoa(id).replace(/=/g, '');
+  }
+
+  function decodeId(encoded) {
+    try {
+      return atob(encoded);
+    } catch(e) {
+      return encoded;
+    }
+  }
+
+  window.onload = function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    let videoId = urlParams.get('v') || urlParams.get('s');
+    
+    if (videoId) {
+      currentFileId = decodeId(videoId);
+      loadVideoPlayer(currentFileId);
+    } else {
+      document.getElementById('error-view').classList.remove('hidden');
+    }
+    loadHistoryToUI();
+  };
+
+  function loadVideoPlayer(fileId) {
+    const container = document.getElementById('player-container');
+    container.className = "video-wrapper-secure";
+    
+    // Using a direct HTML5 video element source fetched via Google Drive direct stream URL
+    // This allows native full play/pause, mute, and fullscreen control working smoothly without blank screen bugs!
+    container.innerHTML = `
+      <div class="popout-blocker" onclick="alert('Please use the High Speed Download button below!');" title="Protected"></div>
+      <video id="native-video-player" src="https://docs.google.com/uc?export=download&id=${fileId}" controls autoplay playsinline style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; background: #000;"></video>
+    `;
+    
+    document.getElementById('custom-controls').classList.remove('hidden');
+    document.getElementById('download-trigger-btn').classList.remove('hidden');
+  }
+
+  // Working Control Functions for the Video Player
+  function triggerPlayPause() {
+    const video = document.getElementById('native-video-player');
+    const icon = document.getElementById('play-pause-icon');
+    const text = document.getElementById('play-pause-text');
+    if (!video) return;
+
+    if (video.paused) {
+      video.play();
+      icon.className = "fa-solid fa-pause";
+      text.innerText = "Pause";
+    } else {
+      video.pause();
+      icon.className = "fa-solid fa-play";
+      text.innerText = "Play";
+    }
+  }
+
+  function triggerMute() {
+    const video = document.getElementById('native-video-player');
+    const icon = document.getElementById('mute-icon');
+    const text = document.getElementById('mute-text');
+    if (!video) return;
+
+    video.muted = !video.muted;
+    if (video.muted) {
+      icon.className = "fa-solid fa-volume-xmark";
+      text.innerText = "Unmute";
+    } else {
+      icon.className = "fa-solid fa-volume-high";
+      text.innerText = "Mute";
+    }
+  }
+
+  function triggerFullscreen() {
+    const video = document.getElementById('native-video-player');
+    if (!video) return;
+
+    if (video.requestFullscreen) {
+      video.requestFullscreen();
+    } else if (video.webkitEnterFullscreen) {
+      video.webkitEnterFullscreen(); // iOS Safari specific fallback
+    } else if (video.webkitRequestFullscreen) {
+      video.webkitRequestFullscreen();
+    }
+  }
+
+  // Password-protected Admin Panel
+  function openAdminPanel() {
+    let password = prompt("Enter Admin Password:");
+    if (password === "Chintan@2009") {
+      document.getElementById('admin-modal').classList.add('active');
+      backToGenerator();
+    } else if (password !== null) {
+      alert("Incorrect Password!");
+    }
+  }
+
+  function closeAdminPanel() {
+    document.getElementById('admin-modal').classList.remove('active');
+  }
+
+  function showFullHistoryPage() {
+    document.getElementById('generator-view').classList.add('hidden');
+    document.getElementById('full-history-view').classList.add('active');
+    loadHistoryToUI();
+  }
+
+  function backToGenerator() {
+    document.getElementById('full-history-view').classList.remove('active');
+    document.getElementById('generator-view').classList.remove('hidden');
+  }
+
+  function generateLink() {
+    const rawInput = document.getElementById('drive-input').value;
+    const fileId = extractDriveId(rawInput);
+    if (!fileId) {
+      alert('Please enter a valid Google Drive link or ID!');
+      return;
+    }
+    
+    const shortCode = encodeId(fileId);
+    const cleanBaseUrl = window.location.origin + window.location.pathname;
+    const finalShareLink = `${cleanBaseUrl}?s=${shortCode}`;
+    
+    document.getElementById('output-link').innerText = finalShareLink;
+    document.getElementById('result-section').classList.remove('hidden');
+    
+    saveLinkHistory(fileId, finalShareLink);
+  }
+
+  function saveLinkHistory(fileId, link) {
+    let history = JSON.parse(localStorage.getItem('streamhub_history') || '[]');
+    history = history.filter(item => item.fileId !== fileId);
+    history.unshift({ fileId: fileId, link: link, date: new Date().toLocaleDateString() });
+    if (history.length > 100) history.pop();
+    localStorage.setItem('streamhub_history', JSON.stringify(history));
+    loadHistoryToUI();
+  }
+
+  function loadHistoryToUI() {
+    const historyContainer = document.getElementById('full-history-container');
+    let history = JSON.parse(localStorage.getItem('streamhub_history') || '[]');
+    
+    if (history.length === 0) {
+      historyContainer.innerHTML = `<div style="color: var(--text-muted); font-size: 12px; text-al
